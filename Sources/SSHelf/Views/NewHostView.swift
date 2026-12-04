@@ -75,6 +75,7 @@ struct NewHostView: View {
         }
         .textFieldStyle(.roundedBorder)
         .padding(24)
+        .background(Color.page)
         .frame(width: 500)
         .onAppear { targetFileID = model.selectedFile?.id ?? model.mainFile?.id }
     }

@@ -52,6 +52,7 @@ struct SaveReviewView: View {
             }
         }
         .padding(24)
+        .background(Color.page)
         .frame(width: 720, height: 580)
     }
 }

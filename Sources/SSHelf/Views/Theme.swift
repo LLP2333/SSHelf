@@ -11,6 +11,10 @@ extension Color {
     static let brandDark = Color(red: 0x27 / 255, green: 0x37 / 255, blue: 0x85 / 255)
     /// Warm yellow used for "special" things: wildcard hosts, highlights.
     static let accentYellow = Color(red: 0xFF / 255, green: 0xC8 / 255, blue: 0x6B / 255)
+    /// Page background: white in light mode, like System Settings.
+    static let page = Color(nsColor: .controlBackgroundColor)
+    /// Fill for grouped cards sitting on `page`.
+    static let cardFill = Color.primary.opacity(0.04)
 }
 
 /// The kind-specific rounded icon used in the sidebar and headers.
@@ -107,7 +111,7 @@ struct FieldRow<Content: View>: View {
     }
 }
 
-/// GroupBox with the same inner padding DockUnstick uses.
+/// A titled group on a light rounded fill, like System Settings sections.
 struct Card<Content: View, Accessory: View>: View {
     let title: String
     @ViewBuilder let accessory: Accessory
@@ -120,16 +124,17 @@ struct Card<Content: View, Accessory: View>: View {
     }
 
     var body: some View {
-        GroupBox {
-            VStack(alignment: .leading, spacing: 10) { content }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8)
-        } label: {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(title)
+                Text(title).font(.callout.weight(.semibold))
                 Spacer()
                 accessory
             }
+            .padding(.horizontal, 4)
+            VStack(alignment: .leading, spacing: 10) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .background(Color.cardFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
     }
 }

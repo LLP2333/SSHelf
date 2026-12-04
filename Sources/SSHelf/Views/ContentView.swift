@@ -12,6 +12,11 @@ struct ContentView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 400)
         } detail: {
             detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Keep scrolled content out from under the transparent toolbar.
+                .clipped()
+                .background(Color.page.ignoresSafeArea())
+                .toolbarBackground(.hidden, for: .windowToolbar)
                 .safeAreaInset(edge: .top, spacing: 0) { conflictBanners }
                 .overlay(alignment: .bottom) { toast }
         }
