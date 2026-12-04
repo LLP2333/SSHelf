@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="160" y1="100" x2="820" y2="924" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6777F4"/>
+      <stop offset=".48" stop-color="#4657D4"/>
+      <stop offset="1" stop-color="#273785"/>
+    </linearGradient>
+    <linearGradient id="shelf" x1="512" y1="690" x2="512" y2="776" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F7FF"/>
+      <stop offset="1" stop-color="#C7D5FA"/>
+    </linearGradient>
+    <linearGradient id="host" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#99B0F4"/>
+      <stop offset="1" stop-color="#728CDB"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#101A4C" flood-opacity=".28"/>
+    </filter>
+    <filter id="shelfShadow" x="-20%" y="-65%" width="140%" height="250%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#142056" flood-opacity=".25"/>
+    </filter>
+  </defs>
+
+  <!-- The continuous tile and its upper rim match the DockUnstick icon. -->
+  <path d="M 512 100 C 696 100 788 100 856 168 C 924 236 924 328 924 512 C 924 696 924 788 856 856 C 788 924 696 924 512 924 C 328 924 236 924 168 856 C 100 788 100 696 100 512 C 100 328 100 236 168 168 C 236 100 328 100 512 100 Z" fill="url(#tile)" filter="url(#shadow)"/>
+  <path d="M 512 103 C 695 103 787 103 854 170 C 921 237 921 329 921 512" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="4"/>
+
+  <!-- Terminal prompt. -->
+  <path d="M 386 275 L 476 356 L 386 437 M 548 437 H 645" fill="none" stroke="#F7FAFF" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Upright host cards, each with a single drive slot. -->
+  <rect x="277" y="552" width="134" height="176" rx="30" fill="url(#host)"/>
+  <rect x="445" y="506" width="134" height="222" rx="30" fill="#FFCC70"/>
+  <rect x="613" y="552" width="134" height="176" rx="30" fill="url(#host)"/>
+  <g fill="none" stroke-width="18" stroke-linecap="round">
+    <path d="M 324 596 H 364 M 660 596 H 700" stroke="#566BB0"/>
+    <path d="M 492 550 H 532" stroke="#BA853A"/>
+  </g>
+
+  <!-- The frosted shelf overlaps the feet of all three cards. -->
+  <rect x="216" y="690" width="592" height="86" rx="34" fill="url(#shelf)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="3" filter="url(#shelfShadow)"/>
+</svg>

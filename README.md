@@ -1,3 +1,5 @@
+<p align="center"><img src="Assets/AppIcon-1024.png" width="128" alt="SSHelf icon"></p>
+
 # SSHelf
 
 一个用来管理 `~/.ssh/config` 的 macOS 原生应用（SwiftUI）。
