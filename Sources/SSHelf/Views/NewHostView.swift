@@ -14,43 +14,68 @@ struct NewHostView: View {
     @State private var targetFileID: UUID?
 
     var body: some View {
-        VStack(spacing: 0) {
-            Form {
-                Section {
-                    TextField("别名 (Host)", text: $alias, prompt: Text("例如 prod-web，连接时用 ssh prod-web"))
-                    if let dup = duplicate {
-                        Warning("“\(dup)” 已经存在。")
-                    }
-                    TextField("HostName", text: $hostName, prompt: Text("IP 或域名"))
-                    TextField("User", text: $user, prompt: Text("可选"))
-                    TextField("Port", text: $port, prompt: Text("22"))
-                    TextField("IdentityFile", text: $identityFile, prompt: Text("可选，例如 ~/.ssh/id_ed25519"))
-                    TextField("备注", text: $note, prompt: Text("可选"))
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
+                IconTile(symbol: "plus", size: 48)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("新建主机").font(.title2.bold())
+                    Text("填好后就能用 ssh \(patterns.first ?? "别名") 直接连接。")
+                        .foregroundStyle(.secondary)
                 }
-                if writableFiles.count > 1 {
-                    Section {
-                        Picker("写入文件", selection: $targetFileID) {
+            }
+
+            Card("连接") {
+                FieldRow("别名") {
+                    TextField("", text: $alias, prompt: Text("例如 prod-web"))
+                }
+                if let dup = duplicate {
+                    Warning("“\(dup)” 已经存在。")
+                }
+                FieldRow("HostName") {
+                    TextField("", text: $hostName, prompt: Text("IP 或域名"))
+                }
+                FieldRow("User") {
+                    TextField("", text: $user, prompt: Text("可选"))
+                }
+                FieldRow("Port") {
+                    TextField("", text: $port, prompt: Text("22")).frame(width: 100)
+                }
+                FieldRow("IdentityFile") {
+                    TextField("", text: $identityFile, prompt: Text("可选，例如 ~/.ssh/id_ed25519"))
+                }
+                FieldRow("备注") {
+                    TextField("", text: $note, prompt: Text("可选"))
+                }
+            }
+
+            if writableFiles.count > 1 {
+                Card("位置") {
+                    FieldRow("写入文件") {
+                        Picker("", selection: $targetFileID) {
                             ForEach(writableFiles) { f in
                                 Text(f.displayName).tag(Optional(f.id))
                             }
                         }
+                        .labelsHidden()
+                        .fixedSize()
                     }
                 }
             }
-            .formStyle(.grouped)
 
             HStack {
-                Text("新主机会放在 Host * 之前。")
-                    .font(.caption).foregroundStyle(.secondary)
+                Label("会放在 Host * 之前，保存前可以再检查", systemImage: "info.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("创建", action: create)
                     .keyboardShortcut(.defaultAction)
                     .disabled(patterns.isEmpty)
             }
-            .padding()
         }
-        .frame(width: 460)
+        .textFieldStyle(.roundedBorder)
+        .padding(24)
+        .frame(width: 500)
         .onAppear { targetFileID = model.selectedFile?.id ?? model.mainFile?.id }
     }
 
@@ -64,7 +89,7 @@ struct NewHostView: View {
     }
 
     private func create() {
-        guard !patterns.isEmpty, let file = model.file(targetFileID ?? UUID()) ?? model.mainFile else { return }
+        guard !patterns.isEmpty, let file = targetFileID.flatMap(model.file) ?? model.mainFile else { return }
         func clean(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces) }
         model.addHost(
             to: file,

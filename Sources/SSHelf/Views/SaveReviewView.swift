@@ -7,31 +7,37 @@ struct SaveReviewView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("确认保存").font(.title2.bold())
-            Text("将写入以下文件。原文件会先备份到 ~/Library/Application Support/SSHelf/Backups。")
-                .font(.callout).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
+                IconTile(symbol: "square.and.arrow.down", size: 48)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("确认保存").font(.title2.bold())
+                    Text("原文件会先备份到 ~/Library/Application Support/SSHelf/Backups")
+                        .foregroundStyle(.secondary)
+                }
+            }
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 14) {
                     ForEach(model.dirtyFiles) { file in
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Image(systemName: "doc.text")
-                                Text(file.url.path).font(.headline)
-                                if !file.existsOnDisk { Text("新文件").font(.caption).foregroundStyle(.green) }
+                        let diff = LineDiff.diff(old: file.diskText, new: file.text)
+                        Card(file.displayName) {
+                            HStack(spacing: 6) {
+                                if !file.existsOnDisk { Chip(text: "新文件", color: .green) }
+                                Chip(text: "+\(diff.filter { $0.kind == .added }.count)", color: .green)
+                                Chip(text: "−\(diff.filter { $0.kind == .removed }.count)", color: .red)
                             }
+                        } content: {
                             if file.isExternal {
                                 Warning("这个文件可能由其他应用管理，它们之后可能会覆盖你的修改。")
                             }
                             if file.hasExternalChange {
                                 Warning("这个文件在磁盘上已被其他程序修改，保存会覆盖那些修改（已有备份）。")
                             }
-                            DiffView(lines: LineDiff.diff(old: file.diskText, new: file.text))
+                            DiffView(lines: diff)
                         }
                     }
                 }
-                .padding(.vertical, 4)
             }
 
             HStack {
@@ -45,8 +51,8 @@ struct SaveReviewView: View {
                 .disabled(model.dirtyFiles.isEmpty)
             }
         }
-        .padding(20)
-        .frame(width: 720, height: 560)
+        .padding(24)
+        .frame(width: 720, height: 580)
     }
 }
 
@@ -110,8 +116,9 @@ struct DiffView: View {
         }
         .font(.system(.callout, design: .monospaced))
         .textSelection(.enabled)
-        .padding(.vertical, 4)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.vertical, 6)
+        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(.separator))
     }
 
     private func symbol(_ k: DiffLine.Kind) -> String {

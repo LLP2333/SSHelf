@@ -27,6 +27,9 @@ final class AppModel {
         load()
         // `--select <host>` preselects a section (handy for screenshots and debugging).
         let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "--show"), i + 1 < args.count, args[i + 1] == "newhost" {
+            isAddingHost = true
+        }
         if let i = args.firstIndex(of: "--select"), i + 1 < args.count {
             for file in files {
                 if let b = file.document.sections.first(where: { $0.patterns.contains(args[i + 1]) }) {

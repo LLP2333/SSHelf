@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import SSHConfigKit
 
@@ -35,13 +36,7 @@ struct ContentView: View {
             BlockDetailView(file: file, blockID: ref.blockID)
                 .id(ref)
         } else {
-            ContentUnavailableView {
-                Label("选择一个主机", systemImage: "server.rack")
-            } description: {
-                Text("在左侧选择要编辑的主机，或新建一个。")
-            } actions: {
-                Button("新建主机") { model.isAddingHost = true }
-            }
+            EmptyStateView()
         }
     }
 
@@ -105,5 +100,35 @@ private struct Banner<Content: View>: View {
             .padding(.vertical, 7)
             .background(color.opacity(0.15))
             .overlay(alignment: .bottom) { Divider() }
+    }
+}
+
+private struct EmptyStateView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 96, height: 96)
+            Text("SSHelf").font(.title.bold())
+            Text("\(hostCount) 个主机 · \(model.files.count) 个配置文件")
+                .foregroundStyle(.secondary)
+            HStack {
+                Button("新建主机") { model.isAddingHost = true }
+                    .buttonStyle(.borderedProminent)
+                Button("编辑原文") { model.showRawEditor = true }
+            }
+            .controlSize(.large)
+            .padding(.top, 4)
+            Text("在左侧选择一个主机开始编辑")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var hostCount: Int {
+        model.files.flatMap { $0.document.sections }.filter { $0.kind == .host && !$0.isWildcard }.count
     }
 }
