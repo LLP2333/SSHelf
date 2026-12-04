@@ -35,3 +35,7 @@ swift test
 
 - `Sources/SSHConfigKit`：解析器与文档模型（保留原格式的解析、编辑、diff、文件读写），不依赖 UI
 - `Sources/SSHelf`：SwiftUI 应用
+
+## 许可证
+
+[MIT](LICENSE)
