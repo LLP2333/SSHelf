@@ -58,14 +58,17 @@ enum SSHTools {
 
     @MainActor
     static func testConnection(host: String, model: AppModel) async -> ToolResult {
-        let args = ["-F", configPathForTools(model), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, "true"]
+        let args = ["-F", configPathForTools(model), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, "exit 0"]
         let (code, out) = await run(sshPath, args, timeout: 25)
         let summary = code == 0 ? "连接成功 ✓" : "连接失败（退出码 \(code)）"
         let detail = out.isEmpty ? "" : "\n\n" + out
         let note = code != 0 && out.contains("Permission denied")
             ? "\n\n提示：测试使用 BatchMode，不会询问密码或口令。如果这台主机需要输入密码，测试失败是正常的。"
             : ""
-        return ToolResult(title: "测试连接 \(host)", command: "ssh " + args.joined(separator: " "), exitCode: code, output: summary + detail + note)
+        let pqNote = out.contains("post-quantum")
+            ? "\n\n说明：“post-quantum key exchange” 只是警告，不是错误。它表示服务器的 OpenSSH 版本较旧，不支持抗量子密钥交换，不影响连接；升级服务器端 OpenSSH 后会消失。"
+            : ""
+        return ToolResult(title: "测试连接 \(host)", command: "ssh " + args.joined(separator: " "), exitCode: code, output: summary + detail + note + pqNote)
     }
 
     /// Opens Terminal.app running `ssh host` via a temporary .command file
