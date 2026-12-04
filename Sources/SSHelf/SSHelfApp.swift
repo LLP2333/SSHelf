@@ -23,7 +23,7 @@ struct SSHelfApp: App {
                 Button("保存…") { model.isReviewingSave = true }
                     .keyboardShortcut("s")
                     .disabled(!model.hasUnsavedChanges)
-                Button("重新载入") { model.revertAll() }
+                Button("重新读取") { model.requestRevert() }
                     .keyboardShortcut("r")
             }
         }

@@ -18,6 +18,7 @@ final class AppModel {
     var showRawEditor = false
     var isReviewingSave = false
     var isAddingHost = false
+    var isConfirmingRevert = false
     var errorMessage: String?
     var statusMessage: String?
 
@@ -25,24 +26,38 @@ final class AppModel {
 
     init() {
         load()
-        // `--select <host>` preselects a section (handy for screenshots and debugging).
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "--show"), i + 1 < args.count, args[i + 1] == "newhost" {
-            isAddingHost = true
-        }
-        if let i = args.firstIndex(of: "--select"), i + 1 < args.count {
-            for file in files {
-                if let b = file.document.sections.first(where: { $0.patterns.contains(args[i + 1]) }) {
-                    selection = BlockRef(fileID: file.id, blockID: b.id)
-                    break
-                }
-            }
-        }
+        applyDebugArguments()
         pollTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
             Task { @MainActor in AppModel.shared.checkExternalChanges() }
         }
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in AppModel.shared.checkExternalChanges() }
+        }
+    }
+
+    /// Launch flags for screenshots and debugging. Nothing here writes to disk.
+    /// `--select <host>` preselects a section; `--show newhost|toast|dirty` opens the
+    /// new-host sheet, shows a status toast, or makes an unsaved in-memory edit.
+    private func applyDebugArguments() {
+        let args = ProcessInfo.processInfo.arguments
+        func value(_ flag: String) -> String? {
+            guard let i = args.firstIndex(of: flag), i + 1 < args.count else { return nil }
+            return args[i + 1]
+        }
+        if let host = value("--select") {
+            for file in files {
+                if let b = file.document.sections.first(where: { $0.patterns.contains(host) }) {
+                    selection = BlockRef(fileID: file.id, blockID: b.id)
+                    break
+                }
+            }
+        }
+        switch value("--show") {
+        case "newhost": isAddingHost = true
+        case "toast": statusMessage = "已保存，原文件已备份"
+        case "dirty":
+            if let ref = selection { file(ref.fileID)?.document.update(ref.blockID) { $0.note = "示例备注" } }
+        default: break
         }
     }
 
@@ -95,9 +110,15 @@ final class AppModel {
         statusMessage = backups.isEmpty ? "已保存" : "已保存，原文件已备份"
     }
 
+    /// Reload from disk; asks first if that would throw away edits.
+    func requestRevert() {
+        if hasUnsavedChanges { isConfirmingRevert = true } else { revertAll() }
+    }
+
     func revertAll() {
+        let discarded = hasUnsavedChanges
         load()
-        statusMessage = "已重新载入磁盘上的版本"
+        statusMessage = discarded ? "已放弃未保存的修改" : "已重新读取配置文件"
     }
 
     func checkExternalChanges() {
