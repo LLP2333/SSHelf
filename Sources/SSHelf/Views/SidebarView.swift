@@ -35,9 +35,27 @@ struct SidebarView: View {
                 Button("删除", role: .destructive) { model.delete(sections) }
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { summary }
         .onDeleteCommand {
             if let ref = model.selection, isSection(ref) { model.delete([ref]) }
         }
+    }
+
+    private var summary: some View {
+        let hosts = model.files.flatMap { $0.document.sections }.filter { $0.kind == .host && !$0.isWildcard }.count
+        return HStack(spacing: 6) {
+            Text("\(hosts) 个主机 · \(model.files.count) 个文件")
+            Spacer()
+            if model.hasUnsavedChanges {
+                Circle().fill(.orange).frame(width: 6, height: 6)
+                Text("有未保存的修改")
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .overlay(alignment: .top) { Divider() }
     }
 
     private func isSection(_ ref: BlockRef) -> Bool {
@@ -59,20 +77,22 @@ private struct FileHeader: View {
     let file: ConfigFile
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 5) {
+            Image(systemName: file.isExternal ? "arrow.up.forward.square" : "doc.text")
+                .foregroundStyle(.tertiary)
             Text(file.displayName)
                 .lineLimit(1)
                 .truncationMode(.head)
-            if file.isExternal {
-                Image(systemName: "arrow.up.forward.square")
-                    .help("这个文件在 ~/.ssh 之外，通常由其他应用生成，它们可能会覆盖你的修改。")
-            }
+            Spacer(minLength: 4)
             if file.isDirty {
-                Circle().fill(.orange).frame(width: 6, height: 6)
-                    .help("有未保存的修改")
+                Text("未保存")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.orange)
             }
         }
-        .help(file.url.path)
+        .help(file.isExternal
+              ? "\(file.url.path)\n这个文件在 ~/.ssh 之外，通常由其他应用生成，它们可能会覆盖你的修改。"
+              : file.url.path)
     }
 }
 
@@ -80,9 +100,12 @@ struct BlockRow: View {
     let block: ConfigBlock
 
     var body: some View {
-        Label {
+        HStack(spacing: 10) {
+            BlockIcon(block: block, size: 26)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).lineLimit(1)
+                Text(block.displayTitle)
+                    .fontWeight(.medium)
+                    .lineLimit(1)
                 if let subtitle {
                     Text(subtitle)
                         .font(.caption)
@@ -90,33 +113,14 @@ struct BlockRow: View {
                         .lineLimit(1)
                 }
             }
-        } icon: {
-            Image(systemName: icon)
         }
-    }
-
-    private var title: String {
-        switch block.kind {
-        case .preamble: "全局设置"
-        case .host: block.headerValue.isEmpty ? "（未命名）" : block.headerValue
-        case .match: "Match " + block.headerValue
-        }
+        .padding(.vertical, 3)
     }
 
     private var subtitle: String? {
-        if block.kind == .preamble { return "所有主机之前的选项" }
-        var s = block.firstValue(for: "HostName") ?? ""
-        if let user = block.firstValue(for: "User") { s = s.isEmpty ? user : "\(user)@\(s)" }
-        if let port = block.firstValue(for: "Port"), port != "22" { s += ":\(port)" }
-        if s.isEmpty, let first = block.note.split(separator: "\n").first { return String(first) }
-        return s.isEmpty ? nil : s
-    }
-
-    private var icon: String {
-        switch block.kind {
-        case .preamble: "globe"
-        case .match: "line.3.horizontal.decrease.circle"
-        case .host: block.isWildcard ? "asterisk.circle" : "server.rack"
-        }
+        if block.kind == .preamble { return "对所有主机生效" }
+        if let s = block.connectionSummary { return s }
+        if let first = block.note.split(separator: "\n").first { return String(first) }
+        return nil
     }
 }

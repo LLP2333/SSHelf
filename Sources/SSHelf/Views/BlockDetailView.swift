@@ -358,17 +358,6 @@ private struct AddOptionView: View {
     }
 }
 
-struct Warning: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-
-    var body: some View {
-        Label(text, systemImage: "exclamationmark.triangle.fill")
-            .font(.caption)
-            .foregroundStyle(.orange)
-    }
-}
-
 extension ToolResult: Identifiable {
     var id: String { command + output }
 }

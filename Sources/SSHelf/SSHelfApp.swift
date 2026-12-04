@@ -10,6 +10,7 @@ struct SSHelfApp: App {
         Window("SSHelf", id: "main") {
             ContentView()
                 .environment(model)
+                .tint(.brand)
                 .frame(minWidth: 820, minHeight: 520)
         }
         .defaultSize(width: 1000, height: 660)
